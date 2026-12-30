@@ -1,0 +1,64 @@
+[ 1] PASS   6.7s steps=2 sqlerr=0  How many brands are in the database?
+[ 2] PASS   9.0s steps=2 sqlerr=0  What was the total ad spend across all brands in December 2026?
+[ 3] PASS   9.5s steps=2 sqlerr=0  Which platform had the highest total spend last week?
+[ 4] FAIL  48.1s steps=8 sqlerr=0  Which creative had the best ROAS for Neemora last week?
+      sql : no final answer within 8 steps
+      got : None
+      want: [('NEEM-Vitamin-youtube-video-2',)]
+[ 5] PASS  10.7s steps=2 sqlerr=0  What was Kadak Brew's total revenue last week?
+[ 6] PASS  10.8s steps=2 sqlerr=0  What was Loomline's overall ROAS in December 2026?
+[ 7] FAIL  45.0s steps=8 sqlerr=0  Which brand had the highest ROAS last week?
+      sql : no final answer within 8 steps
+      got : None
+      want: [('Loomline',)]
+[ 8] PASS  11.7s steps=2 sqlerr=0  What was the click-through rate of Pebble Pets ads on meta last week?
+[ 9] PASS  10.8s steps=2 sqlerr=0  How many purchases did Saffra Beauty get from youtube ads in the last 14 days?
+[10] PASS  16.0s steps=3 sqlerr=1  Which Neemora product got the most purchases last week?
+[11] PASS  16.6s steps=3 sqlerr=1  Which brand spent the most on google ads in November 2026?
+[12] PASS  10.1s steps=2 sqlerr=0  What was Kadak Brew's cost per purchase (CPA) last week?
+[13] PASS  11.9s steps=2 sqlerr=0  List the names of Loomline's creatives that run on youtube.
+[14] PASS  11.1s steps=2 sqlerr=0  Among creatives with at least 100000 total impressions, which one has the lowest click-through rate overall?
+[15] PASS   8.0s steps=2 sqlerr=0  How many creatives were launched in December 2026?
+[16] PASS   9.6s steps=2 sqlerr=0  What was the total spend on video-format creatives last week?
+[17] PASS   9.6s steps=2 sqlerr=0  Which day last week had the highest total revenue across all brands?
+[18] FAIL  17.7s steps=2 sqlerr=0  Compare Saffra Beauty's ROAS on meta versus google last week.
+      sql : SELECT 
+  c.platform,
+  ROUND(SUM(ds.revenue_inr) / NULLIF(SUM(ds.spend_inr), 0), 2) as roas
+FROM daily_stats ds
+JOIN creatives c ON ds.creative_id = c.creative_id
+JOIN products p ON c.product_id = p.product_id
+JOIN brands b ON p.brand_id = b.brand_id
+WHERE b.name = 'Saffra Beauty'
+  AND ds.stat_date BETWEEN '2026-12-21' AND '2026-12-27'
+GROUP BY c.platform
+ORDER BY c.platform
+      got : [('google', 0.63), ('meta', 1.54), ('youtube', 2.06)]
+      want: [('google', 0.6340274276561978), ('meta', 1.535051229430921)]
+[19] PASS  15.2s steps=3 sqlerr=1  Which brand got the most clicks in the last 7 days?
+[20] PASS  11.9s steps=2 sqlerr=0  On which date in December 2026 did Pebble Pets have its highest total spend?
+[21] PASS  10.8s steps=3 sqlerr=0  Which product has the highest price?
+[22] PASS   7.6s steps=2 sqlerr=0  How many products does each brand have?
+[23] FAIL  28.5s steps=8 sqlerr=1  How much more did Neemora spend last week than the week before? Give last week's spend minus the previous week's.
+      sql : no final answer within 8 steps
+      got : None
+      want: [(19712.98000000001,)]
+[24] PASS  22.2s steps=3 sqlerr=0  Which Kadak Brew creative had the highest conversion rate (purchases per click) last week?
+[25] FAIL   8.9s steps=2 sqlerr=0  What were the total impressions of youtube creatives in the last 30 days?
+      sql : SELECT SUM(impressions) as total_impressions FROM daily_stats WHERE creative_id IN (SELECT creative_id FROM creatives WHERE platform = 'youtube') AND stat_date >= date('2026-12-27', '-30 days')
+      got : [(18595124,)]
+      want: [(18223137,)]
+[26] PASS  16.4s steps=3 sqlerr=1  Which brand had the highest revenue in November 2026?
+[27] PASS  10.0s steps=2 sqlerr=0  What percentage of last week's total spend went to meta?
+[28] PASS  14.0s steps=3 sqlerr=1  What category is the brand with the highest total spend across all dates?
+[29] PASS  18.6s steps=4 sqlerr=0  How many creatives had a ROAS below 1 last week?
+[30] PASS  22.0s steps=2 sqlerr=0  Which creative earned the most revenue last week, and which brand is it from?
+{
+  "variant": "v3",
+  "questions": 30,
+  "correct": 25,
+  "accuracy": 0.833,
+  "no_final_answer": 3,
+  "avg_steps": 2.9,
+  "questions_with_sql_retry": 6
+}

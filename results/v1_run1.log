@@ -1,0 +1,106 @@
+[ 1] PASS  12.0s steps=4 sqlerr=0  How many brands are in the database?
+[ 2] PASS  20.6s steps=6 sqlerr=0  What was the total ad spend across all brands in December 2026?
+[ 3] PASS  17.6s steps=5 sqlerr=0  Which platform had the highest total spend last week?
+[ 4] PASS  27.0s steps=7 sqlerr=0  Which creative had the best ROAS for Neemora last week?
+[ 5] FAIL  82.6s steps=7 sqlerr=0  What was Kadak Brew's total revenue last week?
+      sql : SELECT SUM(ds.revenue_inr) as total_revenue
+FROM daily_stats ds
+JOIN products p ON ds.creative_id = p.product_id
+JOIN brands b ON p.brand_id = b.brand_id
+WHERE b.name = 'Kadak Brew'
+AND ds.stat_date >= '2026-12-21'
+AND ds.stat_date <= '2026-12-27'
+      got : [(298749.81,)]
+      want: [(492961.67,)]
+[ 6] FAIL  20.4s steps=6 sqlerr=1  What was Loomline's overall ROAS in December 2026?
+      sql : SELECT b.brand_id, b.name, SUM(bs.revenue_inr) / SUM(bs.spend_inr) as roas FROM daily_stats bs JOIN brands b ON bs.creative_id = b.brand_id WHERE b.name = 'Loomline' AND stat_date >= '2026-12-01' AND stat_date <= '2026-12-31' GROUP BY b.brand_id, b.name
+      got : [(3, 'Loomline', 2.6017369627750964)]
+      want: [(7.058830222685805,)]
+[ 7] PASS  33.5s steps=8 sqlerr=0  Which brand had the highest ROAS last week?
+[ 8] FAIL  25.1s steps=8 sqlerr=1  What was the click-through rate of Pebble Pets ads on meta last week?
+      sql : no final answer within 8 steps
+      got : None
+      want: [(0.013403969809890105,)]
+[ 9] FAIL  31.9s steps=8 sqlerr=0  How many purchases did Saffra Beauty get from youtube ads in the last 14 days?
+      sql : SELECT COALESCE(SUM(ds.purchases), 0) as total_purchases FROM daily_stats ds JOIN creatives c ON ds.creative_id = c.creative_id JOIN products p ON c.product_id = p.product_id WHERE p.brand_id = 5 AND c.platform = 'youtube' AND ds.stat_date >= '2026-12-15' AND ds.stat_date <= '2026-12-28'
+      got : [(596,)]
+      want: [(637,)]
+[10] PASS  22.3s steps=7 sqlerr=0  Which Neemora product got the most purchases last week?
+[11] FAIL  30.2s steps=8 sqlerr=1  Which brand spent the most on google ads in November 2026?
+      sql : no final answer within 8 steps
+      got : None
+      want: [('Neemora',)]
+[12] FAIL  30.3s steps=8 sqlerr=0  What was Kadak Brew's cost per purchase (CPA) last week?
+      sql : SELECT SUM(spend_inr) / SUM(purchases) AS cp FROM daily_stats ds JOIN creatives c ON ds.creative_id = c.creative_id JOIN products p ON c.product_id = p.product_id JOIN brands b ON p.brand_id = b.brand_id WHERE b.name = 'Kadak Brew' AND ds.stat_date >= date('now', '-7 days') AND ds.stat_date < date('now')
+      got : [(250.8312456344587,)]
+      want: [(247.649459684123,)]
+[13] PASS  19.8s steps=6 sqlerr=0  List the names of Loomline's creatives that run on youtube.
+[14] PASS  18.1s steps=5 sqlerr=0  Among creatives with at least 100000 total impressions, which one has the lowest click-through rate overall?
+[15] PASS  13.1s steps=4 sqlerr=0  How many creatives were launched in December 2026?
+[16] FAIL  15.4s steps=5 sqlerr=0  What was the total spend on video-format creatives last week?
+      sql : SELECT SUM(ds.spend_inr) as total_spend FROM daily_stats ds JOIN creatives c ON ds.creative_id = c.creative_id WHERE ds.stat_date >= '2026-12-23' AND ds.stat_date < '2026-12-29' AND c.format = 'video'
+      got : [(402849.57,)]
+      want: [(568859.07,)]
+[17] FAIL  23.8s steps=6 sqlerr=0  Which day last week had the highest total revenue across all brands?
+      sql : SELECT ds.stat_date, SUM(ds.revenue_inr) as total_revenue
+FROM daily_stats ds
+JOIN creatives c ON ds.creative_id = c.creative_id
+JOIN products p ON c.product_id = p.product_id
+WHERE ds.stat_date >= date('now', '-7 days') AND ds.stat_date < date('now')
+GROUP BY ds.stat_date
+ORDER BY total_revenue DESC
+LIMIT 1
+      got : [('2026-12-27', 408394.38)]
+      want: [('2026-12-21',)]
+[18] FAIL  25.1s steps=8 sqlerr=0  Compare Saffra Beauty's ROAS on meta versus google last week.
+      sql : no final answer within 8 steps
+      got : None
+      want: [('google', 0.6340274276561978), ('meta', 1.535051229430921)]
+[19] FAIL  28.5s steps=8 sqlerr=1  Which brand got the most clicks in the last 7 days?
+      sql : no final answer within 8 steps
+      got : None
+      want: [('Kadak Brew',)]
+[20] PASS  27.6s steps=7 sqlerr=0  On which date in December 2026 did Pebble Pets have its highest total spend?
+[21] PASS  12.3s steps=4 sqlerr=0  Which product has the highest price?
+[22] PASS  13.3s steps=5 sqlerr=0  How many products does each brand have?
+[23] FAIL  33.0s steps=8 sqlerr=5  How much more did Neemora spend last week than the week before? Give last week's spend minus the previous week's.
+      sql : no final answer within 8 steps
+      got : None
+      want: [(19712.98000000001,)]
+[24] FAIL  37.6s steps=8 sqlerr=0  Which Kadak Brew creative had the highest conversion rate (purchases per click) last week?
+      sql : SELECT c.name, SUM(d.purchases) as total_purchases, SUM(d.clicks) as total_clicks, SUM(d.purchases * 1.0 / d.clicks) as avg_conversion_rate
+FROM daily_stats d
+JOIN creatives c ON d.creative_id = c.creative_id
+JOIN products p ON c.product_id = p.product_id
+JOIN brands b ON p.brand_id = b.brand_id
+WHERE b.name = 'Kadak Brew'
+AND d.stat_date >= date('now', '-7 days')
+GROUP BY c.creative_id, c.name
+ORDER BY total_purchases / SUM(d.clicks) DESC
+LIMIT 1
+      got : [('KADA-Masala-meta-carousel-1', 11, 352, 0.15869281623808787)]
+      want: [('KADA-Cold-meta-video-3',)]
+[25] FAIL  17.2s steps=5 sqlerr=0  What were the total impressions of youtube creatives in the last 30 days?
+      sql : SELECT SUM(ds.impressions) as total_impressions FROM daily_stats ds JOIN creatives c ON ds.creative_id = c.creative_id WHERE c.platform = 'youtube' AND ds.stat_date >= date('now', '-30 days')
+      got : [(17256231,)]
+      want: [(18223137,)]
+[26] PASS  30.6s steps=8 sqlerr=1  Which brand had the highest revenue in November 2026?
+[27] PASS  32.6s steps=8 sqlerr=1  What percentage of last week's total spend went to meta?
+[28] PASS  25.4s steps=7 sqlerr=0  What category is the brand with the highest total spend across all dates?
+[29] FAIL  33.3s steps=8 sqlerr=0  How many creatives had a ROAS below 1 last week?
+      sql : no final answer within 8 steps
+      got : None
+      want: [(20,)]
+[30] FAIL  29.9s steps=8 sqlerr=2  Which creative earned the most revenue last week, and which brand is it from?
+      sql : no final answer within 8 steps
+      got : None
+      want: [('LOOM-Block-youtube-video-1', 'Loomline')]
+{
+  "variant": "v1",
+  "questions": 30,
+  "correct": 15,
+  "accuracy": 0.5,
+  "no_final_answer": 7,
+  "avg_steps": 6.67,
+  "questions_with_sql_retry": 8
+}

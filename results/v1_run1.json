@@ -1,0 +1,653 @@
+{
+  "summary": {
+    "variant": "v1",
+    "questions": 30,
+    "correct": 15,
+    "accuracy": 0.5,
+    "no_final_answer": 7,
+    "avg_steps": 6.67,
+    "questions_with_sql_retry": 8
+  },
+  "records": [
+    {
+      "id": 1,
+      "question": "How many brands are in the database?",
+      "correct": true,
+      "final_sql": "SELECT COUNT(*) FROM brands",
+      "pred_rows": [
+        [
+          5
+        ]
+      ],
+      "gold_rows": [
+        [
+          5
+        ]
+      ],
+      "steps": 4,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 12.0
+    },
+    {
+      "id": 2,
+      "question": "What was the total ad spend across all brands in December 2026?",
+      "correct": true,
+      "final_sql": "SELECT SUM(ds.spend_inr) as total_spend FROM daily_stats ds JOIN creatives c ON ds.creative_id = c.creative_id JOIN products p ON c.product_id = p.product_id WHERE strftime('%Y-%m', ds.stat_date) = '2026-12'",
+      "pred_rows": [
+        [
+          4275614.33
+        ]
+      ],
+      "gold_rows": [
+        [
+          4275614.33
+        ]
+      ],
+      "steps": 6,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 20.6
+    },
+    {
+      "id": 3,
+      "question": "Which platform had the highest total spend last week?",
+      "correct": true,
+      "final_sql": "SELECT c.platform, SUM(d.spend_inr) as total_spend\nFROM daily_stats d\nJOIN creatives c ON d.creative_id = c.creative_id\nWHERE d.stat_date >= date('now', '-7 days') AND d.stat_date < date('now')\nGROUP BY c.platform\nORDER BY total_spend DESC\nLIMIT 1",
+      "pred_rows": [
+        [
+          "youtube",
+          294103.6
+        ]
+      ],
+      "gold_rows": [
+        [
+          "youtube"
+        ]
+      ],
+      "steps": 5,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 17.6
+    },
+    {
+      "id": 4,
+      "question": "Which creative had the best ROAS for Neemora last week?",
+      "correct": true,
+      "final_sql": "SELECT c.name as creative_name\nFROM daily_stats ds\nJOIN creatives c ON ds.creative_id = c.creative_id\nJOIN products p ON c.product_id = p.product_id\nWHERE p.brand_id = 1 AND ds.stat_date >= '2026-12-22' AND ds.stat_date < '2026-12-29'\nGROUP BY c.name\nORDER BY MAX(ds.revenue_inr/ds.spend_inr) DESC\nLIMIT 1",
+      "pred_rows": [
+        [
+          "NEEM-Vitamin-youtube-video-2"
+        ]
+      ],
+      "gold_rows": [
+        [
+          "NEEM-Vitamin-youtube-video-2"
+        ]
+      ],
+      "steps": 7,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 27.0
+    },
+    {
+      "id": 5,
+      "question": "What was Kadak Brew's total revenue last week?",
+      "correct": false,
+      "final_sql": "SELECT SUM(ds.revenue_inr) as total_revenue\nFROM daily_stats ds\nJOIN products p ON ds.creative_id = p.product_id\nJOIN brands b ON p.brand_id = b.brand_id\nWHERE b.name = 'Kadak Brew'\nAND ds.stat_date >= '2026-12-21'\nAND ds.stat_date <= '2026-12-27'",
+      "pred_rows": [
+        [
+          298749.81
+        ]
+      ],
+      "gold_rows": [
+        [
+          492961.67
+        ]
+      ],
+      "steps": 7,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 82.6
+    },
+    {
+      "id": 6,
+      "question": "What was Loomline's overall ROAS in December 2026?",
+      "correct": false,
+      "final_sql": "SELECT b.brand_id, b.name, SUM(bs.revenue_inr) / SUM(bs.spend_inr) as roas FROM daily_stats bs JOIN brands b ON bs.creative_id = b.brand_id WHERE b.name = 'Loomline' AND stat_date >= '2026-12-01' AND stat_date <= '2026-12-31' GROUP BY b.brand_id, b.name",
+      "pred_rows": [
+        [
+          3,
+          "Loomline",
+          2.6017369627750964
+        ]
+      ],
+      "gold_rows": [
+        [
+          7.058830222685805
+        ]
+      ],
+      "steps": 6,
+      "sql_errors": 1,
+      "error": null,
+      "seconds": 20.4
+    },
+    {
+      "id": 7,
+      "question": "Which brand had the highest ROAS last week?",
+      "correct": true,
+      "final_sql": "SELECT p.brand_id, b.name as brand_name, SUM(ds.revenue_inr / ds.spend_inr) as total_roas\nFROM daily_stats ds\nJOIN creatives c ON ds.creative_id = c.creative_id\nJOIN products p ON c.product_id = p.product_id\nJOIN brands b ON p.brand_id = b.brand_id\nWHERE ds.stat_date >= '2026-12-22' AND ds.stat_date <= '2026-12-27'\nGROUP BY p.brand_id, b.name\nORDER BY total_roas DESC\nLIMIT 1",
+      "pred_rows": [
+        [
+          3,
+          "Loomline",
+          228.2423035073145
+        ]
+      ],
+      "gold_rows": [
+        [
+          "Loomline"
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 33.5
+    },
+    {
+      "id": 8,
+      "question": "What was the click-through rate of Pebble Pets ads on meta last week?",
+      "correct": false,
+      "final_sql": null,
+      "pred_rows": null,
+      "gold_rows": [
+        [
+          0.013403969809890105
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 1,
+      "error": "no final answer within 8 steps",
+      "seconds": 25.1
+    },
+    {
+      "id": 9,
+      "question": "How many purchases did Saffra Beauty get from youtube ads in the last 14 days?",
+      "correct": false,
+      "final_sql": "SELECT COALESCE(SUM(ds.purchases), 0) as total_purchases FROM daily_stats ds JOIN creatives c ON ds.creative_id = c.creative_id JOIN products p ON c.product_id = p.product_id WHERE p.brand_id = 5 AND c.platform = 'youtube' AND ds.stat_date >= '2026-12-15' AND ds.stat_date <= '2026-12-28'",
+      "pred_rows": [
+        [
+          596
+        ]
+      ],
+      "gold_rows": [
+        [
+          637
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 31.9
+    },
+    {
+      "id": 10,
+      "question": "Which Neemora product got the most purchases last week?",
+      "correct": true,
+      "final_sql": "SELECT p.name, COUNT(*) as purchase_count\nFROM products p\nJOIN creatives c ON p.product_id = c.product_id\nJOIN daily_stats ds ON c.creative_id = ds.creative_id\nWHERE ds.stat_date >= '2026-12-22' AND ds.stat_date < '2026-12-29'\nAND p.brand_id = 1\nGROUP BY p.name\nORDER BY purchase_count DESC\nLIMIT 1",
+      "pred_rows": [
+        [
+          "Vitamin C Serum",
+          18
+        ]
+      ],
+      "gold_rows": [
+        [
+          "Vitamin C Serum"
+        ]
+      ],
+      "steps": 7,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 22.3
+    },
+    {
+      "id": 11,
+      "question": "Which brand spent the most on google ads in November 2026?",
+      "correct": false,
+      "final_sql": null,
+      "pred_rows": null,
+      "gold_rows": [
+        [
+          "Neemora"
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 1,
+      "error": "no final answer within 8 steps",
+      "seconds": 30.2
+    },
+    {
+      "id": 12,
+      "question": "What was Kadak Brew's cost per purchase (CPA) last week?",
+      "correct": false,
+      "final_sql": "SELECT SUM(spend_inr) / SUM(purchases) AS cp FROM daily_stats ds JOIN creatives c ON ds.creative_id = c.creative_id JOIN products p ON c.product_id = p.product_id JOIN brands b ON p.brand_id = b.brand_id WHERE b.name = 'Kadak Brew' AND ds.stat_date >= date('now', '-7 days') AND ds.stat_date < date('now')",
+      "pred_rows": [
+        [
+          250.8312456344587
+        ]
+      ],
+      "gold_rows": [
+        [
+          247.649459684123
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 30.3
+    },
+    {
+      "id": 13,
+      "question": "List the names of Loomline's creatives that run on youtube.",
+      "correct": true,
+      "final_sql": "SELECT c.name FROM creatives c JOIN products p ON c.product_id = p.product_id JOIN brands b ON p.brand_id = b.brand_id WHERE b.name = 'Loomline' AND c.platform = 'youtube'",
+      "pred_rows": [
+        [
+          "LOOM-Linen-youtube-video-3"
+        ],
+        [
+          "LOOM-Cotton-youtube-video-2"
+        ],
+        [
+          "LOOM-Block-youtube-video-1"
+        ]
+      ],
+      "gold_rows": [
+        [
+          "LOOM-Linen-youtube-video-3"
+        ],
+        [
+          "LOOM-Cotton-youtube-video-2"
+        ],
+        [
+          "LOOM-Block-youtube-video-1"
+        ]
+      ],
+      "steps": 6,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 19.8
+    },
+    {
+      "id": 14,
+      "question": "Among creatives with at least 100000 total impressions, which one has the lowest click-through rate overall?",
+      "correct": true,
+      "final_sql": "SELECT c.name, SUM(ds.impressions) AS total_impressions, SUM(ds.clicks) * 1.0 / SUM(ds.impressions) AS ctr\nFROM creatives c\nJOIN daily_stats ds ON c.creative_id = ds.creative_id\nGROUP BY c.creative_id\nHAVING SUM(ds.impressions) >= 100000\nORDER BY ctr ASC\nLIMIT 1",
+      "pred_rows": [
+        [
+          "LOOM-Block-meta-carousel-2",
+          718740,
+          0.003766313270445502
+        ]
+      ],
+      "gold_rows": [
+        [
+          "LOOM-Block-meta-carousel-2"
+        ]
+      ],
+      "steps": 5,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 18.1
+    },
+    {
+      "id": 15,
+      "question": "How many creatives were launched in December 2026?",
+      "correct": true,
+      "final_sql": "SELECT COUNT(*) FROM creatives WHERE launch_date >= '2026-12-01' AND launch_date < '2027-01-01'",
+      "pred_rows": [
+        [
+          8
+        ]
+      ],
+      "gold_rows": [
+        [
+          8
+        ]
+      ],
+      "steps": 4,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 13.1
+    },
+    {
+      "id": 16,
+      "question": "What was the total spend on video-format creatives last week?",
+      "correct": false,
+      "final_sql": "SELECT SUM(ds.spend_inr) as total_spend FROM daily_stats ds JOIN creatives c ON ds.creative_id = c.creative_id WHERE ds.stat_date >= '2026-12-23' AND ds.stat_date < '2026-12-29' AND c.format = 'video'",
+      "pred_rows": [
+        [
+          402849.57
+        ]
+      ],
+      "gold_rows": [
+        [
+          568859.07
+        ]
+      ],
+      "steps": 5,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 15.4
+    },
+    {
+      "id": 17,
+      "question": "Which day last week had the highest total revenue across all brands?",
+      "correct": false,
+      "final_sql": "SELECT ds.stat_date, SUM(ds.revenue_inr) as total_revenue\nFROM daily_stats ds\nJOIN creatives c ON ds.creative_id = c.creative_id\nJOIN products p ON c.product_id = p.product_id\nWHERE ds.stat_date >= date('now', '-7 days') AND ds.stat_date < date('now')\nGROUP BY ds.stat_date\nORDER BY total_revenue DESC\nLIMIT 1",
+      "pred_rows": [
+        [
+          "2026-12-27",
+          408394.38
+        ]
+      ],
+      "gold_rows": [
+        [
+          "2026-12-21"
+        ]
+      ],
+      "steps": 6,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 23.8
+    },
+    {
+      "id": 18,
+      "question": "Compare Saffra Beauty's ROAS on meta versus google last week.",
+      "correct": false,
+      "final_sql": null,
+      "pred_rows": null,
+      "gold_rows": [
+        [
+          "google",
+          0.6340274276561978
+        ],
+        [
+          "meta",
+          1.535051229430921
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 0,
+      "error": "no final answer within 8 steps",
+      "seconds": 25.1
+    },
+    {
+      "id": 19,
+      "question": "Which brand got the most clicks in the last 7 days?",
+      "correct": false,
+      "final_sql": null,
+      "pred_rows": null,
+      "gold_rows": [
+        [
+          "Kadak Brew"
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 1,
+      "error": "no final answer within 8 steps",
+      "seconds": 28.5
+    },
+    {
+      "id": 20,
+      "question": "On which date in December 2026 did Pebble Pets have its highest total spend?",
+      "correct": true,
+      "final_sql": "SELECT ds.stat_date, SUM(ds.spend_inr) as total_spend\nFROM daily_stats ds\nJOIN creatives c ON ds.creative_id = c.creative_id\nJOIN products p ON c.product_id = p.product_id\nJOIN brands b ON p.brand_id = b.brand_id\nWHERE b.name = 'Pebble Pets' AND strftime('%m', ds.stat_date) = '12' AND strftime('%Y', ds.stat_date) = '2026'\nGROUP BY ds.stat_date\nORDER BY total_spend DESC\nLIMIT 1",
+      "pred_rows": [
+        [
+          "2026-12-27",
+          39641.8
+        ]
+      ],
+      "gold_rows": [
+        [
+          "2026-12-27"
+        ]
+      ],
+      "steps": 7,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 27.6
+    },
+    {
+      "id": 21,
+      "question": "Which product has the highest price?",
+      "correct": true,
+      "final_sql": "SELECT name, price_inr FROM products ORDER BY price_inr DESC LIMIT 1",
+      "pred_rows": [
+        [
+          "Grain-free Kibble 3kg",
+          1899
+        ]
+      ],
+      "gold_rows": [
+        [
+          "Grain-free Kibble 3kg"
+        ]
+      ],
+      "steps": 4,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 12.3
+    },
+    {
+      "id": 22,
+      "question": "How many products does each brand have?",
+      "correct": true,
+      "final_sql": "SELECT b.name AS brand_name, COUNT(p.product_id) AS product_count FROM brands b JOIN products p ON b.brand_id = p.brand_id GROUP BY b.brand_id ORDER BY b.brand_id",
+      "pred_rows": [
+        [
+          "Neemora",
+          3
+        ],
+        [
+          "Kadak Brew",
+          3
+        ],
+        [
+          "Loomline",
+          3
+        ],
+        [
+          "Pebble Pets",
+          3
+        ],
+        [
+          "Saffra Beauty",
+          3
+        ]
+      ],
+      "gold_rows": [
+        [
+          "Neemora",
+          3
+        ],
+        [
+          "Kadak Brew",
+          3
+        ],
+        [
+          "Loomline",
+          3
+        ],
+        [
+          "Pebble Pets",
+          3
+        ],
+        [
+          "Saffra Beauty",
+          3
+        ]
+      ],
+      "steps": 5,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 13.3
+    },
+    {
+      "id": 23,
+      "question": "How much more did Neemora spend last week than the week before? Give last week's spend minus the previous week's.",
+      "correct": false,
+      "final_sql": null,
+      "pred_rows": null,
+      "gold_rows": [
+        [
+          19712.98000000001
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 5,
+      "error": "no final answer within 8 steps",
+      "seconds": 33.0
+    },
+    {
+      "id": 24,
+      "question": "Which Kadak Brew creative had the highest conversion rate (purchases per click) last week?",
+      "correct": false,
+      "final_sql": "SELECT c.name, SUM(d.purchases) as total_purchases, SUM(d.clicks) as total_clicks, SUM(d.purchases * 1.0 / d.clicks) as avg_conversion_rate\nFROM daily_stats d\nJOIN creatives c ON d.creative_id = c.creative_id\nJOIN products p ON c.product_id = p.product_id\nJOIN brands b ON p.brand_id = b.brand_id\nWHERE b.name = 'Kadak Brew'\nAND d.stat_date >= date('now', '-7 days')\nGROUP BY c.creative_id, c.name\nORDER BY total_purchases / SUM(d.clicks) DESC\nLIMIT 1",
+      "pred_rows": [
+        [
+          "KADA-Masala-meta-carousel-1",
+          11,
+          352,
+          0.15869281623808787
+        ]
+      ],
+      "gold_rows": [
+        [
+          "KADA-Cold-meta-video-3"
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 37.6
+    },
+    {
+      "id": 25,
+      "question": "What were the total impressions of youtube creatives in the last 30 days?",
+      "correct": false,
+      "final_sql": "SELECT SUM(ds.impressions) as total_impressions FROM daily_stats ds JOIN creatives c ON ds.creative_id = c.creative_id WHERE c.platform = 'youtube' AND ds.stat_date >= date('now', '-30 days')",
+      "pred_rows": [
+        [
+          17256231
+        ]
+      ],
+      "gold_rows": [
+        [
+          18223137
+        ]
+      ],
+      "steps": 5,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 17.2
+    },
+    {
+      "id": 26,
+      "question": "Which brand had the highest revenue in November 2026?",
+      "correct": true,
+      "final_sql": "SELECT b.name as brand_name, SUM(ds.revenue_inr) as total_revenue\nFROM daily_stats ds\nJOIN creatives c ON ds.creative_id = c.creative_id\nJOIN products p ON c.product_id = p.product_id\nJOIN brands b ON p.brand_id = b.brand_id\nWHERE strftime('%Y-%m', ds.stat_date) = '2026-11'\nGROUP BY b.name\nORDER BY total_revenue DESC\nLIMIT 1",
+      "pred_rows": [
+        [
+          "Loomline",
+          2115475.88
+        ]
+      ],
+      "gold_rows": [
+        [
+          "Loomline"
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 1,
+      "error": null,
+      "seconds": 30.6
+    },
+    {
+      "id": 27,
+      "question": "What percentage of last week's total spend went to meta?",
+      "correct": true,
+      "final_sql": "SELECT (SUM(d.spend_inr) * 100.0 / (SELECT SUM(spend_inr) FROM daily_stats WHERE stat_date >= '2026-12-21' AND stat_date < '2026-12-28')) as meta_percentage\nFROM daily_stats d\nJOIN creatives c ON d.creative_id = c.creative_id\nWHERE d.stat_date >= '2026-12-21' AND d.stat_date < '2026-12-28'\nAND c.platform = 'meta'",
+      "pred_rows": [
+        [
+          32.119812264057416
+        ]
+      ],
+      "gold_rows": [
+        [
+          32.119812264057416
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 1,
+      "error": null,
+      "seconds": 32.6
+    },
+    {
+      "id": 28,
+      "question": "What category is the brand with the highest total spend across all dates?",
+      "correct": true,
+      "final_sql": "SELECT b.category, SUM(ds.spend_inr) as total_spend\nFROM daily_stats ds\nJOIN creatives c ON ds.creative_id = c.creative_id\nJOIN products p ON c.product_id = p.product_id\nJOIN brands b ON p.brand_id = b.brand_id\nGROUP BY b.category\nORDER BY total_spend DESC\nLIMIT 1",
+      "pred_rows": [
+        [
+          "beverages",
+          1649607.34
+        ]
+      ],
+      "gold_rows": [
+        [
+          "beverages"
+        ]
+      ],
+      "steps": 7,
+      "sql_errors": 0,
+      "error": null,
+      "seconds": 25.4
+    },
+    {
+      "id": 29,
+      "question": "How many creatives had a ROAS below 1 last week?",
+      "correct": false,
+      "final_sql": null,
+      "pred_rows": null,
+      "gold_rows": [
+        [
+          20
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 0,
+      "error": "no final answer within 8 steps",
+      "seconds": 33.3
+    },
+    {
+      "id": 30,
+      "question": "Which creative earned the most revenue last week, and which brand is it from?",
+      "correct": false,
+      "final_sql": null,
+      "pred_rows": null,
+      "gold_rows": [
+        [
+          "LOOM-Block-youtube-video-1",
+          "Loomline"
+        ]
+      ],
+      "steps": 8,
+      "sql_errors": 2,
+      "error": "no final answer within 8 steps",
+      "seconds": 29.9
+    }
+  ]
+}
